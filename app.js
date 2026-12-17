@@ -826,7 +826,9 @@
       '<div class="foto-acciones" hidden>' +
         '<label class="foto-accion">Repetir' + entradaCamara("foto-entrada") + "</label>" +
         '<span aria-hidden="true">·</span>' +
-        '<button class="foto-accion foto-guardar" type="button">Guardar en el móvil</button>' +
+        '<button class="foto-accion foto-guardar" type="button" aria-label="Guardar la foto en el móvil">Guardar</button>' +
+        '<span aria-hidden="true">·</span>' +
+        '<button class="foto-accion foto-borrar" type="button">Borrar</button>' +
       "</div>" +
       "</figure>";
   }
@@ -1114,6 +1116,17 @@
           });
         });
       },
+      borrar: function (clave) {
+        delete memoria[clave];
+        return lista.then(function () {
+          if (!bd) return;
+          return new Promise(function (ok, mal) {
+            var p = almacen("readwrite").delete(clave);
+            p.onsuccess = function () { ok(); };
+            p.onerror = function () { mal(p.error); };
+          });
+        });
+      },
     };
   })();
   if (navigator.storage && navigator.storage.persist) {
@@ -1161,8 +1174,20 @@
     }
   }
 
+  function quitarFoto(pol, leyenda) {
+    var img = pol.querySelector(".foto-img");
+    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+    delete img.dataset.url;
+    img.removeAttribute("src");
+    img.hidden = true;
+    pol.classList.remove("con-foto", "revelando");
+    pol.querySelector(".foto-acciones").hidden = true;
+    pol.querySelector(".foto-leyenda").textContent = leyenda;
+  }
+
   app.querySelectorAll(".polaroid.camara").forEach(function (pol) {
     var clave = "km-" + pol.dataset.km;
+    var leyenda = pol.querySelector(".foto-leyenda").textContent;
     Album.leer(clave).then(function (dato) { if (dato && dato.foto) pintarFoto(pol, dato, false); });
 
     pol.querySelectorAll(".foto-entrada").forEach(function (entrada) {
@@ -1177,6 +1202,13 @@
           pol.classList.remove("procesando");
           return Album.guardar(clave, dato);
         });
+      });
+    });
+
+    pol.querySelector(".foto-borrar").addEventListener("click", function () {
+      if (!window.confirm("¿Borrar esta foto? No se puede recuperar.")) return;
+      Album.borrar(clave).then(function () { quitarFoto(pol, leyenda); }, function () {
+        window.alert("No se ha podido borrar la foto. Prueba otra vez.");
       });
     });
 

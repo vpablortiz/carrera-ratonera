@@ -210,7 +210,7 @@ window.CARRERA = {
       direccion: "Calle del Marqués de Casa Riera, 2",
       mapa: "https://www.google.com/maps/search/?api=1&query=Azotea+del+C%C3%ADrculo+de+Bellas+Artes+Madrid",
       mapaPunto: [40.4183, -3.6965],
-      regalo: "Una dedicatoria escrita en tu libro",
+      regalo: "",
       mensaje: "",
       foto: "",
     },
