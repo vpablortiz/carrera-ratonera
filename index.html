@@ -9,13 +9,18 @@
   <link rel="preload" href="fuentes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fuentes/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fuentes/caveat.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilos.css">
+  <script>
+    // Pide siempre la última versión, para que los cambios se vean al recargar
+    var VERSION = "?v=" + Date.now();
+    document.write('<link rel="stylesheet" href="estilos.css' + VERSION + '">');
+  </script>
 </head>
 <body>
   <div id="intro" class="intro" aria-label="Portada"></div>
   <div id="velo" class="velo" aria-hidden="true"></div>
   <main id="app" class="principal"></main>
-  <script src="datos.js"></script>
-  <script src="app.js"></script>
+  <script>
+    document.write('<script src="datos.js' + VERSION + '"><\/script><script src="app.js' + VERSION + '"><\/script>');
+  </script>
 </body>
 </html>
